@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Visual Novel Hub</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#0f0f0f;
+    color:white;
+}
+
+/* MENU */
+
+header{
+    width:100%;
+    padding:20px;
+    background:#1a1a1a;
+    text-align:center;
+    position:sticky;
+    top:0;
+    z-index:999;
+    box-shadow:0 0 20px black;
+}
+
+header h1{
+    color:#ff4fa3;
+}
+
+/* PAGINAS */
+
+.page{
+    display:none;
+    padding:30px;
+    min-height:100vh;
+}
+
+.active{
+    display:block;
+}
+
+/* CARDS */
+
+.games-container,
+.characters-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:25px;
+    margin-top:30px;
+}
+
+.card{
+    background:#1e1e1e;
+    border-radius:20px;
+    overflow:hidden;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:0 0 10px rgba(0,0,0,0.6);
+}
+
+.card:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 20px #ff4fa3;
+}
+
+.card img{
+    width:100%;
+    height:250px;
+    object-fit:cover;
+}
+
+.card-content{
+    padding:15px;
+}
+
+.card h2{
+    margin-bottom:10px;
+    color:#ff4fa3;
+}
+
+.card p{
+    color:#ccc;
+}
+
+/* BOTÃO */
+
+button{
+    margin-bottom:20px;
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    background:#ff4fa3;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#ff217f;
+}
+
+/* DETALHES */
+
+.details{
+    max-width:800px;
+    margin:auto;
+    background:#1a1a1a;
+    padding:30px;
+    border-radius:20px;
+}
+
+.details img{
+    width:100%;
+    max-height:400px;
+    object-fit:cover;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+
+.details h2{
+    color:#ff4fa3;
+    margin-bottom:15px;
+}
+
+.details h3{
+    margin-top:20px;
+    color:#ff4fa3;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Visual Novel Hub</h1>
+</header>
+
+<!-- HOME -->
+<section id="home" class="page active">
+
+<h2>Jogos</h2>
+
+<div class="games-container" id="gamesContainer"></div>
+
+</section>
+
+<!-- PERSONAGENS -->
+<section id="charactersPage" class="page">
+
+<button onclick="goHome()">⬅ Voltar</button>
+
+<h2 id="gameTitle"></h2>
+
+<div class="characters-container" id="charactersContainer"></div>
+
+</section>
+
+<!-- DETALHES -->
+<section id="detailsPage" class="page">
+
+<button onclick="backToCharacters()">⬅ Voltar</button>
+
+<div class="details" id="detailsContainer"></div>
+
+</section>
+
+<script>
+
+/* =========================
+   BANCO DE DADOS
+========================= */
+
+const games = [
+
+{
+    name:"The Freak Circus",
+    image:"https://img.itch.zone/aW1nLzE0MjI4NjQ0LnBuZw==/original/FREAK.png",
+    link:"https://itch.io",
+    characters:[
+        {
+            name:"Pierrot",
+            image:"https://i.pinimg.com/736x/44/32/0d/44320d.jpg",
+            desc:"Palhaço melancólico do circo.",
+            quotes:["'O espetáculo nunca acaba.'"]
+        },
+
+        {
+            name:"Harlequin",
+            image:"https://i.pinimg.com/736x/2d/ba/10/2dba10.jpg",
+            desc:"Brincalhão e misterioso.",
+            quotes:["'Você consegue me acompanhar?'"]
+        },
+
+        {
+            name:"Jester",
+            image:"https://i.pinimg.com/736x/89/54/67/895467.jpg",
+            desc:"Caótico e imprevisível.",
+            quotes:["'HAHAHAHA!'"]
+        },
+
+        {
+            name:"Doutor",
+            image:"https://i.pinimg.com/736x/0b/2b/56/0b2b56.jpg",
+            desc:"O médico estranho do circo.",
+            quotes:["'Tudo pode ser consertado.'"]
+        },
+
+        {
+            name:"Ticket Man",
+            image:"https://i.pinimg.com/736x/3b/f4/e7/3bf4e7.jpg",
+            desc:"Controla os ingressos e entradas.",
+            quotes:["'Seu ticket, por favor.'"]
+        },
+
+        {
+            name:"Columbina",
+            image:"https://i.pinimg.com/736x/74/9c/63/749c63.jpg",
+            desc:"Elegante e misteriosa.",
+            quotes:["'A cortina vai abrir.'"]
+        }
+    ]
+},
+
+{
+    name:"Kingdom of Marionettes",
+    image:"https://img.itch.zone/aW1nLzEyMzQ1Njc4LnBuZw==/original/marionettes.png",
+    link:"https://itch.io",
+    characters:[
+        {name:"Character 1", image:"https://picsum.photos/300?1", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 2", image:"https://picsum.photos/300?2", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 3", image:"https://picsum.photos/300?3", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 4", image:"https://picsum.photos/300?4", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 5", image:"https://picsum.photos/300?5", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 6", image:"https://picsum.photos/300?6", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 7", image:"https://picsum.photos/300?7", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 8", image:"https://picsum.photos/300?8", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 9", image:"https://picsum.photos/300?9", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 10", image:"https://picsum.photos/300?10", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 11", image:"https://picsum.photos/300?11", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 12", image:"https://picsum.photos/300?12", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 13", image:"https://picsum.photos/300?13", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 14", image:"https://picsum.photos/300?14", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 15", image:"https://picsum.photos/300?15", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 16", image:"https://picsum.photos/300?16", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 17", image:"https://picsum.photos/300?17", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 18", image:"https://picsum.photos/300?18", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 19", image:"https://picsum.photos/300?19", desc:"Personagem misterioso.", quotes:["'...'"]},
+        {name:"Character 20", image:"https://picsum.photos/300?20", desc:"Personagem misterioso.", quotes:["'...'"]}
+    ]
+},
+
+{
+    name:"Trapped With Jester",
+    image:"https://picsum.photos/500?31",
+    link:"https://itch.io",
+    characters:[
+        {
+            name:"Jester",
+            image:"https://picsum.photos/400?32",
+            desc:"O palhaço perigoso.",
+            quotes:["'Você não pode sair.'"]
+        }
+    ]
+},
+
+{
+    name:"Don't Eat The Cashier",
+    image:"https://picsum.photos/500?40",
+    link:"https://itch.io",
+    characters:[
+        {
+            name:"Deiran",
+            image:"https://picsum.photos/400?41",
+            desc:"Funcionário estranho.",
+            quotes:["'Bem-vindo.'"]
+        },
+
+        {
+            name:"David Rivera",
+            image:"https://picsum.photos/400?42",
+            desc:"Calmo porém suspeito.",
+            quotes:["'Você viu aquilo?'"]
+        },
+
+        {
+            name:"Viktor Baker",
+            image:"https://picsum.photos/400?43",
+            desc:"Misterioso.",
+            quotes:["'Não confie em ninguém.'"]
+        }
+    ]
+},
+
+{
+    name:"The Slugaman: Chromodoris Willani Demo",
+    image:"https://picsum.photos/500?50",
+    link:"https://itch.io",
+    characters:[
+        {
+            name:"PB",
+            image:"https://picsum.photos/400?51",
+            desc:"Personagem principal.",
+            quotes:["'Vamos começar.'"]
+        },
+
+        {
+            name:"Adrian",
+            image:"https://picsum.photos/400?52",
+            desc:"Silencioso.",
+            quotes:["'Hm.'"]
+        },
+
+        {
+            name:"Kevin",
+            image:"https://picsum.photos/400?53",
+            desc:"Amigável.",
+            quotes:["'Tudo vai ficar bem.'"]
+        },
+
+        {
+            name:"Astro",
+            image:"https://picsum.photos/400?54",
+            desc:"Excêntrico.",
+            quotes:["'As estrelas sabem.'"]
+        },
+
+        {
+            name:"Lady Tem",
+            image:"https://picsum.photos/400?55",
+            desc:"Elegante.",
+            quotes:["'Você entende?'"]
+        }
+    ]
+},
+
+{
+    name:"Online Obsession",
+    image:"https://picsum.photos/500?60",
+    link:"https://itch.io",
+    characters:[
+        {
+            name:"Adi",
+            image:"https://picsum.photos/400?61",
+            desc:"Obcecado e estranho.",
+            quotes:["'Você respondeu tarde.'"]
+        }
+    ]
+},
+
+{
+    name:"Dead Plate",
+    image:"https://picsum.photos/500?70",
+    link:"https://itch.io",
+    characters:[
+        {
+            name:"Vincent",
+            image:"https://picsum.photos/400?71",
+            desc:"Chef misterioso.",
+            quotes:["'O jantar está servido.'"]
+        },
+
+        {
+            name:"Rody",
+            image:"https://picsum.photos/400?72",
+            desc:"Funcionário do restaurante.",
+            quotes:["'Hoje foi cansativo.'"]
+        }
+    ]
+},
+
+{
+    name:"Bloody Painter Dating Sim",
+    image:"https://picsum.photos/500?80",
+    link:"https://itch.io",
+    characters:[
+        {
+            name:"Helen Otis",
+            image:"https://picsum.photos/400?81",
+            desc:"Personagem importante da história.",
+            quotes:["'A arte é eterna.'"]
+        }
+    ]
+}
+
+];
+
+
+/* =========================
+   HOME
+========================= */
+
+const gamesContainer = document.getElementById("gamesContainer");
+
+games.forEach((game,index)=>{
+
+    gamesContainer.innerHTML += `
+
+    <div class="card" onclick="openGame(${index})">
+
+        <img src="${game.image}">
+
+        <div class="card-content">
+
+            <h2>${game.name}</h2>
+
+            <p>Clique para ver os personagens</p>
+
+        </div>
+
+    </div>
+
+    `;
+});
+
+let currentGame = null;
+
+/* =========================
+   ABRIR JOGO
+========================= */
+
+function openGame(index){
+
+    currentGame = index;
+
+    document.querySelectorAll(".page")
+    .forEach(p => p.classList.remove("active"));
+
+    document.getElementById("charactersPage")
+    .classList.add("active");
+
+    const game = games[index];
+
+    document.getElementById("gameTitle")
+    .innerHTML = `
+    
+    ${game.name}
+    
+    <br><br>
+
+    <a href="${game.link}" target="_blank">
+        <button>Ir para o itch.io</button>
+    </a>
+    
+    `;
+
+    const charactersContainer =
+    document.getElementById("charactersContainer");
+
+    charactersContainer.innerHTML = "";
+
+    game.characters.forEach((char, charIndex)=>{
+
+        charactersContainer.innerHTML += `
+
+        <div class="card"
+        onclick="openCharacter(${charIndex})">
+
+            <img src="${char.image}">
+
+            <div class="card-content">
+
+                <h2>${char.name}</h2>
+
+                <p>${char.desc}</p>
+
+            </div>
+
+        </div>
+
+        `;
+    });
+}
+
+/* =========================
+   PERSONAGEM
+========================= */
+
+function openCharacter(index){
+
+    document.querySelectorAll(".page")
+    .forEach(p => p.classList.remove("active"));
+
+    document.getElementById("detailsPage")
+    .classList.add("active");
+
+    const char =
+    games[currentGame].characters[index];
+
+    document.getElementById("detailsContainer")
+    .innerHTML = `
+
+    <img src="${char.image}">
+
+    <h2>${char.name}</h2>
+
+    <p>${char.desc}</p>
+
+    <h3>Falas</h3>
+
+    <ul>
+        ${char.quotes.map(q=>`<li>${q}</li>`).join("")}
+    </ul>
+
+    `;
+}
+
+/* =========================
+   VOLTAR
+========================= */
+
+function goHome(){
+
+    document.querySelectorAll(".page")
+    .forEach(p => p.classList.remove("active"));
+
+    document.getElementById("home")
+    .classList.add("active");
+}
+
+function backToCharacters(){
+
+    document.querySelectorAll(".page")
+    .forEach(p => p.classList.remove("active"));
+
+    document.getElementById("charactersPage")
+    .classList.add("active");
+}
+
+</script>
+
+</body>
+</html>
